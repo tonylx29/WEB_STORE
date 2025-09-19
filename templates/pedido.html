@@ -1,0 +1,73 @@
+{% load static %}
+
+</html>
+<html lang="es">
+
+<head>
+    {% include "util/head.html" %}
+    <link rel="stylesheet" href="{% static 'styles/styles.css' %}">
+    <title>Pedido</title>
+</head>
+
+<body>
+    {% include "util/nav.html" %}
+    {% if user.is_authenticated %}
+    <div class="container my-4">
+        <h1>Realizar Pedido</h1><hr>
+        <form method="POST" action="{% url 'pedido_correo' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+            {% if user.first_name == "" %}
+            <input type="text" value="{{user.username}}" name="username" hidden>
+            {% else %}
+            <input type="text" value="{{user.first_name}} {{user.last_name}}" name="username" hidden>
+            {% endif %}
+            <input type="text" value="{{user.id}}" name="cliente" hidden>
+            <div>
+                <input class="form-control mr-sm-2 input" name="cantidad" type="number" min="1" max="100" onkeypress="return event.charCode >= 48" placeholder="Ingrese la cantidad"
+                    required>
+            </div><br>
+            <div>
+                <input class="form-control mr-sm-2 input" id="fecha" name="fecha" type="date"
+                    required readonly>
+            </div><br>
+            <div>
+                <textarea class="form-control mr-sm-2 input" name="descripcion" type="text" cols="30" rows="5"
+                    style="resize: none;" placeholder="Ingrese una descripcion" required></textarea>
+            </div><br>
+            <select class="form-select mr-sm-2 input" name="mueble" required>
+                <option disabled selected value> -- seleccionar mueble -- </option>
+                {% for item in all %}
+                <option value="{{item.id}}" id="{{item.id}}">{{item.nombre}} - ${{item.precio}}</option>
+                {% endfor %}
+            </select><br>
+            <div class="text-center">
+                <button type="submit" class="btn btn-success"><i class="bi-envelope me-2"></i>Enviar Pedido</button>
+            </div>
+            <br />
+        </form>
+    </div>
+    <script>
+        Date.prototype.toDateInputValue = (function() {
+            var local = new Date(this);
+            local.setMinutes(this.getMinutes()-this.getTimezoneOffset());
+            return local.toJSON().slice(0,10);
+        });
+        var fecha = document.getElementById('fecha');
+        fecha.value = new Date().toDateInputValue();
+    </script>
+    {% if messages %}
+    {% for message in messages %}
+    <div class="container-fluid mb-5 px-4">
+        <div class="alert {{ message.tags }} alert-dismissible fade show d-flex align-items-center" role="alert">
+            <i class="bi-exclamation-circle-fill me-2" style="font-size:20px;"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% else %}
+    <script>
+        window.location.assign("/login")
+    </script>
+    {% endif %}
+</body>

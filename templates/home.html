@@ -1,0 +1,142 @@
+{% load static %}
+</html>
+<html lang="es">
+
+<head>
+    {% include "util/head.html" %}
+    <link rel="stylesheet" href="{% static 'styles/styles.css' %}">
+    <title>Inicio</title>
+</head>
+
+<body>
+    {% include "util/nav.html" %}
+    {% if user.is_authenticated %}
+    <div class="container my-4">
+        <div class="mb-5" role="search">
+            <form class="d-flex" action="{% url 'buscar' %}">
+                <input class="form-control border-dark me-2 bar" type="search" name="buscar" placeholder="Buscar" aria-label="Search">
+                <button class="btn border-dark search" type="submit"><i class="bx bx-search-alt-2"></i></button>
+            </form>
+        </div>
+        {% if messages %}
+            {% for message in messages %}
+            <div class="container-fluid px-4">
+                <div class="alert {{ message.tags }} alert-dismissible fade show d-flex align-items-center" role="alert">
+                    <i class="bi-exclamation-circle-fill me-2" style="font-size:20px;"></i>{{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            </div>
+            {% endfor %}
+        {% endif %}
+        <div class="row p-3 justify-content-between">
+            {% for item in muebles %}
+            <div class="card border-dark mb-4 w-auto">
+                <div class="card-title border-dark border-2 border-bottom d-flex flex-wrap">
+                    <h5 class="ms-1 my-2">{{item.nombre}}</h5>
+                    <div class="ms-auto my-auto">
+                        <a class="btn pedido"><i class="bx bx-cart" id="pedido{{item.id}}" data-bs-toggle="modal"
+                        data-bs-target="#PModal{{item.id}}"></i></a>
+                        <a class="btn calif"><i class="bx bx-star" id="calificar{{item.id}}" data-bs-toggle="modal"
+                        data-bs-target="#CModal{{item.id}}"></i></a>
+                    </div>
+                </div>
+                <div class="card-body d-flex align-self-center align-items-center justify-content-center p-1 mb-2 img-fluid img" style="max-height: 200px;">
+                    <img src="{{item.imagen.url}}" class="card-img img-size border-dark border-2 border" alt=""><br>
+                </div>
+                <div class="border-dark border-2 border-top d-flex justify-content-between">
+                    <b class="text-red">${{item.precio}}</b>
+                    <u data-bs-toggle="collapse" data-bs-target="#materiales" role="button" aria-expanded="false"
+                                aria-controls="collapse" id="collapsebtn" class="text-black fw-bolder"
+                                id="collapsetxt">Materiales</u>
+                </div>
+                <div class="text-end mb-2">
+                    {% if item.material.count != 0 %}
+                        <div class="collapse" id="materiales">
+                            <div class="my-1">
+                                {% for a in item.material.all %}
+                                <t class="lh-1">{{a.nombre}} {{a.tipo}}</t><br>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </div>
+                <script>
+                    $("#pedido{{item.id}}").hover(
+                        function () {
+                            $('#pedido{{item.id}}').addClass('bxs-cart');
+                        }, function () {
+                            $('#pedido{{item.id}}').removeClass('bxs-cart');
+                        }
+                    );
+
+                    $("#calificar{{item.id}}").hover(
+                        function () {
+                            $('#calificar{{item.id}}').addClass('bxs-star');
+                        }, function () {
+                            $('#calificar{{item.id}}').removeClass('bxs-star');
+                        }
+                    );
+                </script>
+            </div>
+            <div class="modal fade" id="PModal{{item.id}}" data-bs-backdrop="static" tabindex="-1" aria-labelledby="ModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content border-dark">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="ModalLabel">Pedir {{item.nombre}}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <form action="pedido/" method="POST"> {% csrf_token %}
+                                <input name="cliente" type="text" value="{{user.id}}" hidden>
+                                <input name="mueble" type="text" value="{{item.id}}" hidden>
+                                <span class="help-block text-black-50">Descripcion</span>
+                                <textarea class="form-control mb-1 input" name="descripcion" cols="30" rows="5" style="resize: none;"></textarea>
+                                <span class="help-block text-black-50">Cantidad*</span>
+                                <input class="form-control mb-4 input" name="cantidad" type="number" min="1" max="100" onkeypress="return event.charCode >= 48" required>
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-success"><i
+                                    class="bi-envelope me-2"></i>Enviar pedido</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal fade" id="CModal{{item.id}}" data-bs-backdrop="static" tabindex="-1" aria-labelledby="ModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content border-dark">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="ModalLabel">Calificar {{item.nombre}}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <form action="calificar/" method="POST"> {% csrf_token %}
+                                <input name="mueble" type="text" value="{{item.id}}" hidden>
+                                <input name="estrellas" class="rating rating-loading mb-1" data-min="0" data-max="5" data-step="0.5" required>
+                                <span class="help-block text-black-50">Comentario</span>
+                                <textarea class="form-control mb-4 input" name="comentario" cols="30" rows="5" style="resize: none;"></textarea>
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-success"><i class="bi-chat-square-text me-2"></i>Enviar comentario</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            No hay resultados.
+            {% endfor %}
+        </div>
+    </div>
+    {% else %}
+    <script>
+        window.location.assign("/login")
+    </script>
+    {% endif %}
+    <!-- <script>
+        const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]')
+        const tooltipList = [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl))
+    </script> -->
+</body>
+
+</html>

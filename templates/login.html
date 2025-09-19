@@ -1,0 +1,55 @@
+{% load static %}
+
+</html>
+<html lang="es">
+
+<head>
+    {% include "util/head.html" %}
+    <link rel="stylesheet" href="{% static 'styles/styles.css' %}">
+    <title>Iniciar Sesión</title>
+</head>
+
+<body>
+
+    {% load crispy_forms_tags %}
+
+    {% include "util/nav.html" %}
+    <!--Login-->
+    <div class="form-control container my-5 py-3">
+        <h1 class="text-center">Iniciar Sesión</h1>
+        <form method="POST">
+            {% csrf_token %}
+            {{ login_form|crispy }}
+            <div class="text-center">
+                <button class="btn btn-dark mt-3" type="submit"><i class="bi-box-arrow-in-right me-2"></i>Iniciar
+                    Sesión</button>
+            </div>
+        </form>
+        <p class="text-center">¿No tienes una cuenta? <a href="/register">Crear una cuenta</a>.</p>
+    </div>
+    {% if messages %}
+    {% for message in messages %}
+    <div class="container-fluid mb-5 px-4">
+        <div class="alert {{ message.tags }} alert-dismissible fade show d-flex align-items-center" role="alert">
+            <i class="bi-exclamation-circle-fill me-2" style="font-size:20px;"></i>{{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% if user.is_authenticated %}
+    <script>
+        window.location.assign("/")
+    </script>
+    {% endif %}
+    <script>
+        window.addEventListener("pageshow", function (event) {
+            var historyTraversal = event.persisted || (typeof window.performance != "undefined" && window.performance.navigation.type === 2);
+            if (historyTraversal) {
+                window.location.reload();
+            }
+        });
+    </script>
+</body>
+
+</html>

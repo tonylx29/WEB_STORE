@@ -1,0 +1,30 @@
+# Django
+*.log
+*.pot
+*.pyc
+__pycache__/
+db.sqlite3
+media/
+staticfiles/
+.env
+
+# Entornos virtuales
+venv/
+env/
+.vscode/
+
+# IDE
+.idea/
+*.swp
+*.swo
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Archivos de configuración con datos sensibles
+settings/local.py
+
+# Archivos de base de datos (excepto si necesitas subir una inicial)
+*.sqlite3
+*.db
